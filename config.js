@@ -19,7 +19,7 @@ window.SHOP_CONFIG = {
 
   // 2. Адрес вашего Cloudflare Worker для отправки заказов в Telegram-бота
   // Пример: "https://tg-order-bot.yourname.workers.dev"
-  TELEGRAM_WORKER_URL: "",
+  TELEGRAM_WORKER_URL: "https://layer3d-orders.sizgaming1.workers.dev",
 
   // Валюта
   CURRENCY: "₽"
