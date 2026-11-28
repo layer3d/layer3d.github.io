@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body class="page-light">
   <!-- Light Track Navigation -->
@@ -155,10 +155,32 @@
           </div>
         </div>
       </div>
+
+      <!-- FILAMENT COLORS MANAGER -->
+      <div class="admin-card" style="margin-top: 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <h2 class="heading-md">Цвета пластика в наличии</h2>
+            <p style="font-size: 13px; color: var(--color-shade-50); margin-top: 4px;">
+              Эти цвета отображаются в палитре при заказе на сайте.
+            </p>
+          </div>
+          <span id="colorsCountBadge" class="pill-tag-shade">0 шт.</span>
+        </div>
+
+        <form id="colorForm" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px;">
+          <input id="newColorHex" type="color" value="#18181b" aria-label="Выбрать оттенок" style="width: 48px; height: 44px; padding: 3px; border: 1px solid var(--color-hairline-light); border-radius: 8px; background: #fff; cursor: pointer;" />
+          <input id="newColorName" type="text" class="text-input" required placeholder="Название цвета (например: Тёмно-зелёный)" style="flex: 1; min-width: 220px;" />
+          <button type="submit" class="btn btn-primary-pill btn-sm" id="addColorBtn">Добавить цвет</button>
+        </form>
+
+        <div id="colorFormAlert" class="alert" style="margin-bottom: 12px;"></div>
+        <div id="adminColorsList" class="color-swatches"></div>
+      </div>
     </section>
   </main>
 
-  <script src="./config.js?v=2"></script>
-  <script src="./admin.js?v=2"></script>
+  <script src="./config.js?v=4"></script>
+  <script src="./admin.js?v=5"></script>
 </body>
 </html>

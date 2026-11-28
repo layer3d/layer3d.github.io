@@ -21,6 +21,8 @@
   let githubToken = localStorage.getItem(STORAGE_KEY) || "";
   let productsCache = [];
   let productsFileSha = null;
+  let colorsCache = [];
+  let colorsFileSha = null;
 
   // Gallery state in form: existing URLs + pending File objects
   let existingImages = [];
@@ -452,11 +454,121 @@
     document.getElementById("tokenInput").value = "";
   });
 
+  // =========================================================
+  // FILAMENT COLORS MANAGEMENT (colors.json)
+  // =========================================================
+  async function loadColors() {
+    const listEl = document.getElementById("adminColorsList");
+    if (!listEl) return;
+    listEl.innerHTML = `<span style="font-size: 13px; color: var(--color-shade-50);">Загрузка цветов...</span>`;
+    try {
+      const file = await ghRequest(`/repos/${OWNER}/${REPO}/contents/colors.json?ref=${BRANCH}`);
+      colorsFileSha = file.sha;
+      const parsed = JSON.parse(base64ToUtf8(file.content));
+      colorsCache = Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      if (String(err.message).includes("Not Found") || String(err.message).includes("404")) {
+        colorsFileSha = null;
+        colorsCache = Array.isArray(cfg.FILAMENT_COLORS) ? [...cfg.FILAMENT_COLORS] : [];
+      } else {
+        listEl.innerHTML = `<span style="font-size: 13px; color: #b91c1c;">Ошибка загрузки цветов: ${escapeHtml(err.message)}</span>`;
+        return;
+      }
+    }
+    renderColorsList();
+  }
+
+  async function saveColorsToGitHub(nextColors, commitMsg) {
+    const body = {
+      message: commitMsg,
+      content: utf8ToBase64(JSON.stringify(nextColors, null, 2) + "\n"),
+      branch: BRANCH
+    };
+    if (colorsFileSha) body.sha = colorsFileSha;
+
+    const result = await ghRequest(`/repos/${OWNER}/${REPO}/contents/colors.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    colorsFileSha = result.content?.sha || colorsFileSha;
+    colorsCache = nextColors;
+    renderColorsList();
+  }
+
+  function renderColorsList() {
+    const listEl = document.getElementById("adminColorsList");
+    const badge = document.getElementById("colorsCountBadge");
+    if (badge) badge.textContent = `${colorsCache.length} шт.`;
+    if (!listEl) return;
+
+    if (!colorsCache.length) {
+      listEl.innerHTML = `<span style="font-size: 13px; color: var(--color-shade-50);">Цветов пока нет — добавьте первый выше.</span>`;
+      return;
+    }
+
+    listEl.innerHTML = colorsCache
+      .map((c, idx) => `
+        <span class="color-swatch" style="cursor: default; padding-right: 6px;">
+          <span class="color-swatch-dot" style="background:${escapeHtml(c.hex)}"></span>
+          <span>${escapeHtml(c.name)}</span>
+          <button type="button" data-del-color="${idx}" title="Удалить цвет" style="border: none; background: transparent; color: var(--color-shade-50); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 4px;">&times;</button>
+        </span>
+      `)
+      .join("");
+  }
+
+  document.getElementById("colorForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById("newColorName");
+    const hexInput = document.getElementById("newColorHex");
+    const alertEl = document.getElementById("colorFormAlert");
+    const btn = document.getElementById("addColorBtn");
+
+    const name = nameInput.value.trim();
+    const hex = hexInput.value || "#18181b";
+    if (!name) return;
+
+    hideAlert(alertEl);
+    btn.disabled = true;
+    btn.textContent = "Сохраняем...";
+    try {
+      const next = [...colorsCache, { name, hex }];
+      await saveColorsToGitHub(next, `Add filament color: ${name}`);
+      nameInput.value = "";
+      showAlert(alertEl, "success", `Цвет «${name}» добавлен! Появится на сайте через ~1 минуту.`);
+    } catch (err) {
+      showAlert(alertEl, "error", "Ошибка сохранения цвета: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Добавить цвет";
+    }
+  });
+
+  document.getElementById("adminColorsList")?.addEventListener("click", async (e) => {
+    const delBtn = e.target.closest("[data-del-color]");
+    if (!delBtn) return;
+    const idx = Number(delBtn.dataset.delColor);
+    const target = colorsCache[idx];
+    if (!target || !confirm(`Удалить цвет «${target.name}» из палитры?`)) return;
+
+    const alertEl = document.getElementById("colorFormAlert");
+    hideAlert(alertEl);
+    try {
+      const next = colorsCache.filter((_, i) => i !== idx);
+      await saveColorsToGitHub(next, `Remove filament color: ${target.name}`);
+      showAlert(alertEl, "success", `Цвет «${target.name}» удалён.`);
+    } catch (err) {
+      showAlert(alertEl, "error", "Ошибка удаления цвета: " + err.message);
+    }
+  });
+
   function showDashboard() {
     authSection.style.display = "none";
     dashboardSection.style.display = "block";
     logoutBtn.style.display = "inline-flex";
     loadProducts();
+    loadColors();
   }
 
   if (githubToken) {

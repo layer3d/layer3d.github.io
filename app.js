@@ -449,8 +449,8 @@
     } catch (_) {}
   }
 
-  function initColorPalettes() {
-    const colors = Array.isArray(cfg.FILAMENT_COLORS) && cfg.FILAMENT_COLORS.length
+  async function initColorPalettes() {
+    let colors = Array.isArray(cfg.FILAMENT_COLORS) && cfg.FILAMENT_COLORS.length
       ? cfg.FILAMENT_COLORS
       : [
           { name: "Чёрный матовый", hex: "#18181b" },
@@ -458,6 +458,16 @@
           { name: "Серый графит", hex: "#52525b" },
           { name: "Мятный", hex: "#86efac" }
         ];
+
+    try {
+      const resp = await fetch(`./colors.json?v=${Date.now()}`, { cache: "no-store" });
+      if (resp.ok) {
+        const remote = await resp.json();
+        if (Array.isArray(remote) && remote.length) colors = remote;
+      }
+    } catch (_) {
+      // Fallback to config.js FILAMENT_COLORS
+    }
 
     document.querySelectorAll("[data-color-target]").forEach((wrap) => {
       const targetId = wrap.dataset.colorTarget;
