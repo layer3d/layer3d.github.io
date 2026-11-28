@@ -22,6 +22,8 @@
   let detailProduct = null;
   let detailGallery = [];
   let detailPhotoIdx = 0;
+  let lastOrderSentAt = 0;
+  const pageLoadedAt = Date.now();
 
   // =========================================================
   // INTERACTIVE 3D WIREFRAME PRINT ANIMATION ON HERO CANVAS
@@ -326,6 +328,7 @@
       const data = await resp.json();
       allProducts = Array.isArray(data) ? data : [];
       renderProducts();
+      openItemFromUrl();
     } catch (err) {
       console.error("Failed to load products.json:", err);
       grid.innerHTML = `<div class="empty-state">Не удалось загрузить каталог. Попробуйте обновить страницу.</div>`;
@@ -425,6 +428,59 @@
     }
   }
 
+  function setItemUrlParam(id) {
+    try {
+      const url = new URL(window.location.href);
+      if (id) url.searchParams.set("item", id);
+      else url.searchParams.delete("item");
+      window.history.replaceState({}, "", url.toString());
+    } catch (_) {
+      // Ignore history errors on file://
+    }
+  }
+
+  function openItemFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const itemId = params.get("item");
+      if (!itemId) return;
+      const found = allProducts.find((p) => String(p.id) === String(itemId));
+      if (found) openDetailModal(found);
+    } catch (_) {}
+  }
+
+  function initColorPalettes() {
+    const colors = Array.isArray(cfg.FILAMENT_COLORS) && cfg.FILAMENT_COLORS.length
+      ? cfg.FILAMENT_COLORS
+      : [
+          { name: "Чёрный матовый", hex: "#18181b" },
+          { name: "Белый", hex: "#f4f4f5" },
+          { name: "Серый графит", hex: "#52525b" },
+          { name: "Мятный", hex: "#86efac" }
+        ];
+
+    document.querySelectorAll("[data-color-target]").forEach((wrap) => {
+      const targetId = wrap.dataset.colorTarget;
+      wrap.innerHTML = colors
+        .map((c) => `
+          <button type="button" class="color-swatch" data-color-name="${escapeHtml(c.name)}">
+            <span class="color-swatch-dot" style="background:${escapeHtml(c.hex)}"></span>
+            <span>${escapeHtml(c.name)}</span>
+          </button>
+        `)
+        .join("");
+
+      wrap.addEventListener("click", (e) => {
+        const btn = e.target.closest(".color-swatch");
+        if (!btn) return;
+        const input = document.getElementById(targetId);
+        wrap.querySelectorAll(".color-swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (input) input.value = btn.dataset.colorName;
+      });
+    });
+  }
+
   function openDetailModal(product) {
     detailProduct = product;
     detailGallery = getProductPhotos(product);
@@ -444,7 +500,11 @@
     document.getElementById("detailCategory").textContent = product.category || "—";
     document.getElementById("detailStock").textContent = product.in_stock === false ? "Печать под заказ (1–3 дня)" : "В наличии";
 
+    const shareBtn = document.getElementById("detailShareBtn");
+    if (shareBtn) shareBtn.textContent = "Поделиться";
+
     renderDetailPhoto();
+    setItemUrlParam(product.id);
 
     const modal = document.getElementById("detailModal");
     modal.classList.add("open");
@@ -455,6 +515,7 @@
     const modal = document.getElementById("detailModal");
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
+    setItemUrlParam(null);
   }
 
   // =========================================================
@@ -516,14 +577,29 @@
       throw new Error("TELEGRAM_WORKER_URL не настроен в config.js");
     }
 
+    // Client-side cooldown (15s) to prevent accidental double-clicks or spam
+    const now = Date.now();
+    if (now - lastOrderSentAt < 15000) {
+      throw new Error("COOLDOWN");
+    }
+
+    // If honeypot was filled by a bot, silently pretend it succeeded
+    if (payload.website) {
+      return true;
+    }
+
     const resp = await fetch(cfg.TELEGRAM_WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        ...payload,
+        submitted_ms: now - pageLoadedAt
+      })
     });
     if (!resp.ok) {
       throw new Error(`Ошибка сервера уведомлений (HTTP ${resp.status})`);
     }
+    lastOrderSentAt = now;
     return true;
   }
 
@@ -607,6 +683,23 @@
       if (p) openOrderModal(p);
     });
 
+    document.getElementById("detailShareBtn")?.addEventListener("click", async () => {
+      if (!detailProduct) return;
+      const shareBtn = document.getElementById("detailShareBtn");
+      const url = new URL(window.location.href);
+      url.searchParams.set("item", detailProduct.id);
+      const link = url.toString();
+      try {
+        await navigator.clipboard.writeText(link);
+        shareBtn.textContent = "Скопировано ✓";
+      } catch (_) {
+        window.prompt("Скопируйте ссылку на товар:", link);
+      }
+      setTimeout(() => {
+        if (shareBtn) shareBtn.textContent = "Поделиться";
+      }, 2200);
+    });
+
     // Order Modal controls
     const closeBtn = document.getElementById("closeOrderModal");
     const modal = document.getElementById("orderModal");
@@ -643,7 +736,8 @@
           color: String(fd.get("color") || "").trim(),
           customer_name: String(fd.get("customer_name") || "").trim(),
           customer_contact: String(fd.get("customer_contact") || "").trim(),
-          comment: String(fd.get("comment") || "").trim()
+          comment: String(fd.get("comment") || "").trim(),
+          website: String(fd.get("website") || "").trim()
         };
 
         submitBtn.disabled = true;
@@ -653,9 +747,13 @@
           await submitOrder(payload);
           showAlert(alertEl, "success", "Заказ отправлен! Мастер получил уведомление в Telegram и скоро свяжется с вами.");
           productOrderForm.reset();
+          document.querySelectorAll('[data-color-target="orderColor"] .color-swatch').forEach((b) => b.classList.remove("active"));
         } catch (err) {
           console.error(err);
-          showAlert(alertEl, "error", "Не удалось отправить заказ. Попробуйте ещё раз чуть позже.");
+          const msg = err.message === "COOLDOWN"
+            ? "Подождите 15 секунд перед повторной отправкой заявки."
+            : "Не удалось отправить заказ. Попробуйте ещё раз чуть позже.";
+          showAlert(alertEl, "error", msg);
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = "Подтвердить заказ";
@@ -680,7 +778,8 @@
           color: String(fd.get("color") || "").trim(),
           customer_name: String(fd.get("customer_name") || "").trim(),
           customer_contact: String(fd.get("customer_contact") || "").trim(),
-          comment: String(fd.get("comment") || "").trim()
+          comment: String(fd.get("comment") || "").trim(),
+          website: String(fd.get("website") || "").trim()
         };
 
         submitBtn.disabled = true;
@@ -690,9 +789,13 @@
           await submitOrder(payload);
           showAlert(alertEl, "success", "Заявка отправлена в Telegram! Мы рассчитаем стоимость и ответим вам.");
           customForm.reset();
+          document.querySelectorAll('[data-color-target="customColor"] .color-swatch').forEach((b) => b.classList.remove("active"));
         } catch (err) {
           console.error(err);
-          showAlert(alertEl, "error", "Не удалось отправить заявку. Попробуйте ещё раз чуть позже.");
+          const msg = err.message === "COOLDOWN"
+            ? "Подождите 15 секунд перед повторной отправкой заявки."
+            : "Не удалось отправить заявку. Попробуйте ещё раз чуть позже.";
+          showAlert(alertEl, "error", msg);
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = "Отправить заявку в Telegram";
@@ -703,6 +806,7 @@
 
   initBranding();
   initHero3D();
+  initColorPalettes();
   bindEvents();
   loadProducts();
 })();

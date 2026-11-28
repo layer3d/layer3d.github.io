@@ -4,11 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LAYER 3D — 3D-печать и моделирование на заказ</title>
+  <meta name="description" content="3D-моделирование и печать на заказ: авторский декор, аксессуары, фигурки и технические детали из PLA, PETG и фотополимера. Заказ напрямую в Telegram." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://layer3d.github.io/" />
+  <meta property="og:title" content="LAYER 3D — 3D-печать и моделирование на заказ" />
+  <meta property="og:description" content="Готовые 3D-изделия и печать по вашим .STL-моделям из PLA, PETG и фотополимера. Быстрый расчёт и доставка по всей РФ." />
+  <meta property="og:image" content="https://layer3d.github.io/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <!-- Dark Track Navigation -->
@@ -165,21 +174,26 @@
               </div>
             </div>
 
-            <div class="form-row-2">
-              <div class="field">
-                <label for="customMaterial">Материал</label>
-                <select id="customMaterial" name="material" class="text-select">
-                  <option value="Не знаю, помогите выбрать">Не знаю, помогите выбрать</option>
-                  <option value="PLA (декор, фигурки)">PLA (декор, фигурки)</option>
-                  <option value="PETG (прочные детали)">PETG (прочные детали)</option>
-                  <option value="Фотополимер (высокая детализация)">Фотополимер (миниатюры)</option>
-                  <option value="ABS / ASA (термостойкий)">ABS / ASA (термостойкий)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="customColor">Желаемый цвет</label>
-                <input id="customColor" name="color" class="text-input" type="text" placeholder="Чёрный матовый, белый..." />
-              </div>
+            <div class="field">
+              <label for="customMaterial">Материал</label>
+              <select id="customMaterial" name="material" class="text-select">
+                <option value="Не знаю, помогите выбрать">Не знаю, помогите выбрать</option>
+                <option value="PLA (декор, фигурки)">PLA (декор, фигурки)</option>
+                <option value="PETG (прочные детали)">PETG (прочные детали)</option>
+                <option value="Фотополимер (высокая детализация)">Фотополимер (миниатюры)</option>
+                <option value="ABS / ASA (термостойкий)">ABS / ASA (термостойкий)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="customColor">Желаемый цвет</label>
+              <div class="color-swatches" data-color-target="customColor" role="group" aria-label="Палитра цветов пластика"></div>
+              <input id="customColor" name="color" class="text-input" type="text" placeholder="Выберите цвет выше или напишите свой" />
+            </div>
+
+            <!-- Honeypot anti-spam field (hidden from real users) -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="customWebsite">Website</label>
+              <input id="customWebsite" name="website" type="text" tabindex="-1" autocomplete="off" />
             </div>
 
             <div class="field">
@@ -398,9 +412,14 @@
             </div>
           </div>
 
-          <button type="button" id="detailOrderBtn" class="btn btn-primary-pill" style="width: 100%; margin-top: auto;">
-            Заказать эту модель
-          </button>
+          <div class="detail-actions">
+            <button type="button" id="detailOrderBtn" class="btn btn-primary-pill" style="flex: 1;">
+              Заказать эту модель
+            </button>
+            <button type="button" id="detailShareBtn" class="btn btn-outline-light" title="Скопировать прямую ссылку на этот товар">
+              Поделиться
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -443,14 +462,21 @@
             </select>
           </div>
           <div class="field">
-            <label for="orderColor">Цвет / пожелание</label>
-            <input id="orderColor" name="color" class="text-input" type="text" placeholder="Как на фото / чёрный" />
+            <label for="orderQty">Количество (шт.)</label>
+            <input id="orderQty" name="quantity" class="text-input" type="number" min="1" max="100" value="1" />
           </div>
         </div>
 
         <div class="field">
-          <label for="orderQty">Количество (шт.)</label>
-          <input id="orderQty" name="quantity" class="text-input" type="number" min="1" max="100" value="1" />
+          <label for="orderColor">Цвет пластика</label>
+          <div class="color-swatches" data-color-target="orderColor" role="group" aria-label="Палитра цветов пластика"></div>
+          <input id="orderColor" name="color" class="text-input" type="text" placeholder="Выберите цвет выше или напишите свой" />
+        </div>
+
+        <!-- Honeypot anti-spam field (hidden from real users) -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="orderWebsite">Website</label>
+          <input id="orderWebsite" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
 
         <div class="field">
@@ -467,7 +493,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=2"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./config.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

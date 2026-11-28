@@ -19,5 +19,17 @@ window.SHOP_CONFIG = {
   TELEGRAM_WORKER_URL: "https://layer3d-orders.sizgaming1.workers.dev",
 
   // Валюта
-  CURRENCY: "₽"
+  CURRENCY: "₽",
+
+  // Палитра доступных цветов пластика (можно менять под ваши катушки)
+  FILAMENT_COLORS: [
+    { name: "Чёрный матовый", hex: "#18181b" },
+    { name: "Белый", hex: "#f4f4f5" },
+    { name: "Серый графит", hex: "#52525b" },
+    { name: "Мятный", hex: "#86efac" },
+    { name: "Синий", hex: "#2563eb" },
+    { name: "Красный", hex: "#dc2626" },
+    { name: "Оранжевый", hex: "#ea580c" },
+    { name: "Золотой шёлк", hex: "#d97706" }
+  ]
 };
