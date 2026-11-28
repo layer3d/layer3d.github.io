@@ -13,9 +13,9 @@ window.SHOP_CONFIG = {
 
   // 1. Настройки Supabase (Project Settings -> API)
   // Пример: "https://abcdefghijklm.supabase.co"
-  SUPABASE_URL: "",
+  SUPABASE_URL: "https://lawzjqyipfmtvmptrjza.supabase.co",
   // Публичный ключ anon / public (безопасно хранить на сайте)
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_ANON_KEY: "sb_publishable_64447KtZqwc3D0VSQAXZ0w_pewBerlz",
 
   // 2. Адрес вашего Cloudflare Worker для отправки заказов в Telegram-бота
   // Пример: "https://tg-order-bot.yourname.workers.dev"
