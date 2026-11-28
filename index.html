@@ -433,13 +433,24 @@
 
         <div class="form-row-2">
           <div class="field">
-            <label for="orderQty">Количество (шт.)</label>
-            <input id="orderQty" name="quantity" class="text-input" type="number" min="1" max="100" value="1" />
+            <label for="orderMaterial">Материал печати</label>
+            <select id="orderMaterial" name="material" class="text-select">
+              <option value="PLA (декор, фигурки)">PLA (декор, фигурки)</option>
+              <option value="PETG (прочные детали)">PETG (прочные детали)</option>
+              <option value="Фотополимер (высокая детализация)">Фотополимер (высокая детализация)</option>
+              <option value="ABS / ASA (термостойкий)">ABS / ASA (термостойкий)</option>
+              <option value="Не знаю, помогите выбрать">Не знаю, помогите выбрать</option>
+            </select>
           </div>
           <div class="field">
             <label for="orderColor">Цвет / пожелание</label>
             <input id="orderColor" name="color" class="text-input" type="text" placeholder="Как на фото / чёрный" />
           </div>
+        </div>
+
+        <div class="field">
+          <label for="orderQty">Количество (шт.)</label>
+          <input id="orderQty" name="quantity" class="text-input" type="number" min="1" max="100" value="1" />
         </div>
 
         <div class="field">
@@ -457,6 +468,6 @@
   </div>
 
   <script src="./config.js?v=2"></script>
-  <script src="./app.js?v=2"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

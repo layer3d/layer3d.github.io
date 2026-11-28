@@ -473,6 +473,21 @@
       alertEl.textContent = "";
     }
 
+    // Pre-select matching material based on product's default material
+    const matSelect = document.getElementById("orderMaterial");
+    if (matSelect) {
+      const mat = String(product.material || "").toLowerCase();
+      if (mat.includes("фотополимер") || mat.includes("sla") || mat.includes("смола")) {
+        matSelect.value = "Фотополимер (высокая детализация)";
+      } else if (mat.includes("abs") || mat.includes("asa")) {
+        matSelect.value = "ABS / ASA (термостойкий)";
+      } else if (mat.includes("petg")) {
+        matSelect.value = "PETG (прочные детали)";
+      } else {
+        matSelect.value = "PLA (декор, фигурки)";
+      }
+    }
+
     const imgSrc = getProductPhotos(product)[0];
     const dims = formatDimensions(product);
     summary.innerHTML = `
@@ -624,7 +639,7 @@
           product_title: dims ? `${selectedProduct.title} (${dims})` : selectedProduct.title,
           price: Number(selectedProduct.price) || 0,
           quantity: Number(fd.get("quantity")) || 1,
-          material: selectedProduct.material || "",
+          material: String(fd.get("material") || selectedProduct.material || ""),
           color: String(fd.get("color") || "").trim(),
           customer_name: String(fd.get("customer_name") || "").trim(),
           customer_contact: String(fd.get("customer_contact") || "").trim(),
