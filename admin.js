@@ -22,6 +22,10 @@
   let productsCache = [];
   let productsFileSha = null;
 
+  // Gallery state in form: existing URLs + pending File objects
+  let existingImages = [];
+  let pendingFiles = [];
+
   function escapeHtml(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -40,7 +44,21 @@
     el.textContent = "";
   }
 
-  // UTF-8 safe Base64 helpers for GitHub Contents API
+  function resolveRawImage(url) {
+    if (!url) return "";
+    return url.startsWith("./")
+      ? `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${url.slice(2)}`
+      : url;
+  }
+
+  function formatDimensions(p) {
+    const x = Number(p.dim_x);
+    const y = Number(p.dim_y);
+    const z = Number(p.dim_z);
+    if (x > 0 && y > 0 && z > 0) return `${x} × ${y} × ${z} мм`;
+    return p.dimensions || "";
+  }
+
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
     let binary = "";
@@ -73,7 +91,6 @@
     return data;
   }
 
-  // Verify token has push access to the repository
   async function verifyToken(token) {
     githubToken = token;
     const repo = await ghRequest(`/repos/${OWNER}/${REPO}`);
@@ -83,7 +100,6 @@
     return repo;
   }
 
-  // Resize & compress photo in-browser so uploads are fast and repo stays small
   function compressImageToBase64(file, maxSide = 1400, quality = 0.85) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -130,6 +146,54 @@
     });
     return `./${filePath}`;
   }
+
+  function renderMultiPreview() {
+    const grid = document.getElementById("multiPreviewGrid");
+    if (!grid) return;
+
+    const existingHtml = existingImages.map((url, idx) => `
+      <div class="multi-preview-item">
+        <img src="${escapeHtml(resolveRawImage(url))}" alt="Фото" />
+        <button type="button" class="multi-preview-remove" data-rm-existing="${idx}" title="Удалить фото">&times;</button>
+      </div>
+    `);
+
+    const pendingHtml = pendingFiles.map((entry, idx) => `
+      <div class="multi-preview-item">
+        <img src="${escapeHtml(entry.previewUrl)}" alt="Новое фото" />
+        <button type="button" class="multi-preview-remove" data-rm-pending="${idx}" title="Убрать фото">&times;</button>
+      </div>
+    `);
+
+    grid.innerHTML = [...existingHtml, ...pendingHtml].join("");
+  }
+
+  const fileInput = document.getElementById("prodImage");
+  fileInput.addEventListener("change", () => {
+    const files = Array.from(fileInput.files || []);
+    files.forEach((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      pendingFiles.push({ file, previewUrl });
+    });
+    fileInput.value = "";
+    renderMultiPreview();
+  });
+
+  document.getElementById("multiPreviewGrid").addEventListener("click", (e) => {
+    const exBtn = e.target.closest("[data-rm-existing]");
+    if (exBtn) {
+      existingImages.splice(Number(exBtn.dataset.rmExisting), 1);
+      renderMultiPreview();
+      return;
+    }
+    const penBtn = e.target.closest("[data-rm-pending]");
+    if (penBtn) {
+      const idx = Number(penBtn.dataset.rmPending);
+      if (pendingFiles[idx]) URL.revokeObjectURL(pendingFiles[idx].previewUrl);
+      pendingFiles.splice(idx, 1);
+      renderMultiPreview();
+    }
+  });
 
   async function loadProducts() {
     const tbody = document.getElementById("productsTableBody");
@@ -182,11 +246,10 @@
 
     tbody.innerHTML = productsCache
       .map((p) => {
-        const previewSrc = p.image_url
-          ? (p.image_url.startsWith("./")
-            ? `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${p.image_url.slice(2)}`
-            : p.image_url)
-          : "";
+        const firstImg = (Array.isArray(p.images) && p.images[0]) || p.image_url || "";
+        const previewSrc = resolveRawImage(firstImg);
+        const dims = formatDimensions(p);
+        const subline = [p.category, p.material, dims].filter(Boolean).join(" · ");
         return `
           <tr>
             <td>
@@ -194,7 +257,7 @@
             </td>
             <td>
               <div style="font-weight: 600;">${escapeHtml(p.title)}</div>
-              <div style="font-size: 12px; color: var(--color-shade-50);">${escapeHtml([p.category, p.material].filter(Boolean).join(" · "))}</div>
+              <div style="font-size: 12px; color: var(--color-shade-50);">${escapeHtml(subline)}</div>
             </td>
             <td style="white-space: nowrap; font-weight: 600;">${Number(p.price).toLocaleString("ru-RU")} ${cfg.CURRENCY || "₽"}</td>
             <td>
@@ -210,9 +273,8 @@
       .join("");
   }
 
-  // Export CSV (UTF-8 BOM so Excel opens Cyrillic cleanly)
   function exportProductsCsv() {
-    const headers = ["ID", "Название", "Цена", "Категория", "Материал", "Размеры", "В наличии", "Описание", "Фото"];
+    const headers = ["ID", "Название", "Цена", "Категория", "Материал", "X (мм)", "Y (мм)", "Z (мм)", "Габариты", "В наличии", "Описание"];
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const rows = productsCache.map((p) => [
       p.id,
@@ -220,10 +282,12 @@
       p.price,
       p.category,
       p.material,
-      p.dimensions,
+      p.dim_x || "",
+      p.dim_y || "",
+      p.dim_z || "",
+      formatDimensions(p),
       p.in_stock !== false ? "Да" : "Под заказ",
-      p.description,
-      p.image_url
+      p.description
     ].map(esc).join(";"));
 
     const csv = "\uFEFF" + [headers.map(esc).join(";"), ...rows].join("\r\n");
@@ -236,29 +300,17 @@
     URL.revokeObjectURL(url);
   }
 
-  const fileInput = document.getElementById("prodImage");
-  const previewImg = document.getElementById("imagePreview");
-  fileInput.addEventListener("change", () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      previewImg.src = ev.target.result;
-      previewImg.classList.add("show");
-    };
-    reader.readAsDataURL(file);
-  });
-
   function resetProductForm() {
     document.getElementById("productForm").reset();
     document.getElementById("prodId").value = "";
-    document.getElementById("prodExistingImage").value = "";
     document.getElementById("prodInStock").checked = true;
     document.getElementById("productFormTitle").textContent = "Добавить товар";
     document.getElementById("saveProductBtn").textContent = "Добавить товар";
     document.getElementById("cancelEditBtn").style.display = "none";
-    previewImg.src = "";
-    previewImg.classList.remove("show");
+    existingImages = [];
+    pendingFiles.forEach((f) => URL.revokeObjectURL(f.previewUrl));
+    pendingFiles = [];
+    renderMultiPreview();
     hideAlert(document.getElementById("productFormAlert"));
   }
 
@@ -266,7 +318,6 @@
   document.getElementById("refreshProductsBtn").addEventListener("click", loadProducts);
   document.getElementById("exportCsvBtn").addEventListener("click", exportProductsCsv);
 
-  // Add / Edit submit
   document.getElementById("productForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const alertEl = document.getElementById("productFormAlert");
@@ -274,16 +325,21 @@
     hideAlert(alertEl);
 
     const editId = document.getElementById("prodId").value;
-    let imageUrl = document.getElementById("prodExistingImage").value;
-    const file = fileInput.files[0];
-
     saveBtn.disabled = true;
     saveBtn.textContent = "Сохраняем в GitHub...";
 
     try {
-      if (file) {
-        imageUrl = await uploadImageToGitHub(file);
+      const uploadedUrls = [];
+      for (const entry of pendingFiles) {
+        const path = await uploadImageToGitHub(entry.file);
+        uploadedUrls.push(path);
       }
+
+      const finalImages = [...existingImages, ...uploadedUrls];
+      const dimX = Number(document.getElementById("prodDimX").value) || 0;
+      const dimY = Number(document.getElementById("prodDimY").value) || 0;
+      const dimZ = Number(document.getElementById("prodDimZ").value) || 0;
+      const dimsText = (dimX > 0 && dimY > 0 && dimZ > 0) ? `${dimX} × ${dimY} × ${dimZ} мм` : "";
 
       const item = {
         id: editId || `item-${Date.now()}`,
@@ -291,9 +347,13 @@
         price: Number(document.getElementById("prodPrice").value) || 0,
         category: document.getElementById("prodCategory").value,
         material: document.getElementById("prodMaterial").value.trim(),
-        dimensions: document.getElementById("prodDimensions").value.trim(),
+        dim_x: dimX,
+        dim_y: dimY,
+        dim_z: dimZ,
+        dimensions: dimsText,
         description: document.getElementById("prodDescription").value.trim(),
-        image_url: imageUrl,
+        image_url: finalImages[0] || "",
+        images: finalImages,
         in_stock: document.getElementById("prodInStock").checked
       };
 
@@ -317,30 +377,29 @@
     }
   });
 
-  // Table Edit / Delete
   document.getElementById("productsTableBody").addEventListener("click", async (e) => {
     const editBtn = e.target.closest("[data-edit-id]");
     if (editBtn) {
       const item = productsCache.find((p) => String(p.id) === String(editBtn.dataset.editId));
       if (!item) return;
+
       document.getElementById("prodId").value = item.id;
-      document.getElementById("prodExistingImage").value = item.image_url || "";
       document.getElementById("prodTitle").value = item.title || "";
       document.getElementById("prodPrice").value = item.price || 0;
       document.getElementById("prodCategory").value = item.category || "Декор";
       document.getElementById("prodMaterial").value = item.material || "";
-      document.getElementById("prodDimensions").value = item.dimensions || "";
+      document.getElementById("prodDimX").value = item.dim_x || "";
+      document.getElementById("prodDimY").value = item.dim_y || "";
+      document.getElementById("prodDimZ").value = item.dim_z || "";
       document.getElementById("prodDescription").value = item.description || "";
       document.getElementById("prodInStock").checked = item.in_stock !== false;
 
-      if (item.image_url) {
-        previewImg.src = item.image_url.startsWith("./")
-          ? `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${item.image_url.slice(2)}`
-          : item.image_url;
-        previewImg.classList.add("show");
-      } else {
-        previewImg.classList.remove("show");
-      }
+      existingImages = Array.isArray(item.images) && item.images.length
+        ? [...item.images]
+        : (item.image_url ? [item.image_url] : []);
+      pendingFiles.forEach((f) => URL.revokeObjectURL(f.previewUrl));
+      pendingFiles = [];
+      renderMultiPreview();
 
       document.getElementById("productFormTitle").textContent = "Редактировать товар";
       document.getElementById("saveProductBtn").textContent = "Сохранить изменения";
@@ -362,7 +421,6 @@
     }
   });
 
-  // Login form
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const token = document.getElementById("tokenInput").value.trim();
@@ -401,7 +459,6 @@
     loadProducts();
   }
 
-  // Auto-login if token already saved in this browser
   if (githubToken) {
     verifyToken(githubToken)
       .then(() => showDashboard())

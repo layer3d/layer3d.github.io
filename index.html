@@ -39,16 +39,39 @@
   <!-- TRACK 1: CINEMATIC BLACK HERO -->
   <main id="top">
     <section class="hero-cinematic">
-      <div class="container">
-        <span class="eyebrow hero-eyebrow">3D-моделирование · FDM и фотополимерная печать</span>
-        <h1 class="display-xxl hero-title">Идеи в пластике и смоле</h1>
-        <p class="hero-lead">
-          Печатаем авторский декор, аксессуары для рабочего стола, коллекционные фигурки и точные технические детали. Выбирайте готовые модели или присылайте свой .STL — заказ сразу улетает мастеру в Telegram.
-        </p>
+      <div class="hero-bg-grid" aria-hidden="true"></div>
+      <div class="container hero-container">
+        <div class="hero-top-grid">
+          <div class="hero-copy">
+            <span class="eyebrow hero-eyebrow">3D-моделирование · FDM и фотополимерная печать</span>
+            <h1 class="display-xxl hero-title">Идеи в пластике и смоле</h1>
+            <p class="hero-lead">
+              Печатаем авторский декор, аксессуары для рабочего стола, коллекционные фигурки и точные технические детали. Выбирайте готовые модели или присылайте свой .STL — заказ сразу улетает мастеру в Telegram.
+            </p>
 
-        <div class="hero-cta-row">
-          <a href="#catalog" class="btn btn-outline-dark">Смотреть каталог</a>
-          <a href="#custom-order" class="hero-text-link">Рассчитать печать своей модели →</a>
+            <div class="hero-cta-row">
+              <a href="#catalog" class="btn btn-outline-dark">Смотреть каталог</a>
+              <a href="#custom-order" class="hero-text-link">Рассчитать печать своей модели →</a>
+            </div>
+          </div>
+
+          <!-- Interactive 3D Wireframe Print Stage -->
+          <div class="hero-visual" aria-label="Интерактивная 3D-визуализация печати">
+            <div class="hero-stage-card">
+              <div class="hero-stage-hud-top">
+                <span class="hud-dot"></span>
+                <span class="hud-label">PRINT PREVIEW · 0.05 MM</span>
+                <span class="hud-layer" id="heroLayerReadout">Z: 000.0 мм</span>
+              </div>
+              <canvas id="hero3dCanvas" width="460" height="360"></canvas>
+              <div class="hero-stage-hud-bottom">
+                <span>X 180 мм</span>
+                <span>Y 180 мм</span>
+                <span>Z 220 мм</span>
+                <span class="hud-hint">Покрути мышкой</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="cinematic-grid">
@@ -246,7 +269,6 @@
           <a href="#catalog">Каталог</a>
           <a href="#custom-order">Печать на заказ</a>
           <a href="#materials">Материалы</a>
-          <a href="./admin.html">Панель администратора</a>
         </div>
       </div>
 
@@ -256,6 +278,56 @@
       </div>
     </div>
   </footer>
+
+  <!-- PRODUCT DETAIL MODAL (Gallery + Specs + Full Description) -->
+  <div id="detailModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-panel modal-panel-wide">
+      <div class="modal-header" style="margin-bottom: 16px;">
+        <div id="detailBadges" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+        <button type="button" class="modal-close" id="closeDetailModal" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-gallery">
+          <div class="detail-main-photo-wrap">
+            <img id="detailMainImg" src="" alt="" />
+            <button type="button" id="galleryPrev" class="gallery-nav gallery-prev" aria-label="Предыдущее фото">‹</button>
+            <button type="button" id="galleryNext" class="gallery-nav gallery-next" aria-label="Следующее фото">›</button>
+          </div>
+          <div id="detailThumbs" class="detail-thumbs"></div>
+        </div>
+
+        <div class="detail-info">
+          <h3 id="detailTitle" class="heading-xl"></h3>
+          <div id="detailPrice" class="detail-price"></div>
+          <p id="detailDesc" class="detail-desc"></p>
+
+          <div class="detail-specs">
+            <div class="spec-item">
+              <span class="spec-label">Габариты (X × Y × Z)</span>
+              <span class="spec-value" id="detailDims">—</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Материал</span>
+              <span class="spec-value" id="detailMaterial">—</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Категория</span>
+              <span class="spec-value" id="detailCategory">—</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Наличие</span>
+              <span class="spec-value" id="detailStock">—</span>
+            </div>
+          </div>
+
+          <button type="button" id="detailOrderBtn" class="btn btn-primary-pill" style="width: 100%; margin-top: auto;">
+            Заказать эту модель
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ORDER MODAL -->
   <div id="orderModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">

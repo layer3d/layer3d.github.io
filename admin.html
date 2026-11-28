@@ -67,13 +67,13 @@
             <input type="hidden" id="prodExistingImage" />
 
             <div class="field">
-              <label for="prodImage">Фотография изделия (с телефона или ПК)</label>
+              <label for="prodImage">Фотографии изделия (можно выбрать несколько)</label>
               <label class="upload-zone" for="prodImage">
-                <div style="font-size: 14px; font-weight: 500;">Нажмите, чтобы выбрать фото</div>
-                <div style="font-size: 12px; color: var(--color-shade-50); margin-top: 4px;">JPG, PNG или WebP · сожмётся автоматически</div>
-                <img id="imagePreview" class="upload-preview" alt="Предпросмотр фото" />
+                <div style="font-size: 14px; font-weight: 500;">Нажмите, чтобы добавить фото</div>
+                <div style="font-size: 12px; color: var(--color-shade-50); margin-top: 4px;">JPG, PNG или WebP · можно несколько ракурсов</div>
               </label>
-              <input id="prodImage" type="file" accept="image/*" style="display: none;" />
+              <input id="prodImage" type="file" accept="image/*" multiple style="display: none;" />
+              <div id="multiPreviewGrid" class="multi-preview-grid"></div>
             </div>
 
             <div class="field">
@@ -97,14 +97,17 @@
               </div>
             </div>
 
-            <div class="form-row-2">
-              <div class="field">
-                <label for="prodMaterial">Материал</label>
-                <input id="prodMaterial" class="text-input" type="text" placeholder="PLA / PETG / Смола" />
-              </div>
-              <div class="field">
-                <label for="prodDimensions">Размеры</label>
-                <input id="prodDimensions" class="text-input" type="text" placeholder="18 × 11 см" />
+            <div class="field">
+              <label for="prodMaterial">Материал</label>
+              <input id="prodMaterial" class="text-input" type="text" placeholder="PLA / PETG / Фотополимер" />
+            </div>
+
+            <div class="field">
+              <label>Габариты 3D (X × Y × Z, мм)</label>
+              <div class="form-row-3">
+                <input id="prodDimX" class="text-input" type="number" min="0" placeholder="X (шир.)" aria-label="Ширина X в мм" />
+                <input id="prodDimY" class="text-input" type="number" min="0" placeholder="Y (глуб.)" aria-label="Глубина Y в мм" />
+                <input id="prodDimZ" class="text-input" type="number" min="0" placeholder="Z (выс.)" aria-label="Высота Z в мм" />
               </div>
             </div>
 
