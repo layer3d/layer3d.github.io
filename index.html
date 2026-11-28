@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAYER 3D — 3D-печать и моделирование на заказ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Demo Mode Notice (auto-hidden when Supabase is connected in config.js) -->
+  <div id="demoBanner" class="demo-banner" style="display: none;">
+    <span>
+      <strong>Демо-режим:</strong> показаны примеры товаров. Подключите Supabase и Telegram-бота в <code>config.js</code> (инструкция в <code>SETUP_GUIDE.md</code>).
+    </span>
+    <button type="button" id="closeDemoBanner">Скрыть</button>
+  </div>
+
+  <!-- Dark Track Navigation -->
+  <header class="nav-bar-dark">
+    <div class="container nav-inner">
+      <a href="#top" class="brand-mark">
+        <span class="brand-cube" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#c1fbd4" stroke-width="1.8" />
+            <polyline points="3,7 12,12 21,7" stroke="#ffffff" stroke-width="1.5" />
+            <line x1="12" y1="12" x2="12" y2="22" stroke="#ffffff" stroke-width="1.5" />
+          </svg>
+        </span>
+        <span data-shop-name>LAYER 3D</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="#catalog">Каталог</a>
+        <a href="#custom-order">Печать на заказ</a>
+        <a href="#materials">Материалы</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#custom-order" class="btn btn-outline-dark btn-sm">Свой проект</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- TRACK 1: CINEMATIC BLACK HERO -->
+  <main id="top">
+    <section class="hero-cinematic">
+      <div class="container">
+        <span class="eyebrow hero-eyebrow">3D-моделирование · FDM и фотополимерная печать</span>
+        <h1 class="display-xxl hero-title">Идеи в пластике и смоле</h1>
+        <p class="hero-lead">
+          Печатаем авторский декор, аксессуары для рабочего стола, коллекционные фигурки и точные технические детали. Выбирайте готовые модели или присылайте свой .STL — заказ сразу улетает мастеру в Telegram.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="#catalog" class="btn btn-outline-dark">Смотреть каталог</a>
+          <a href="#custom-order" class="hero-text-link">Рассчитать печать своей модели →</a>
+        </div>
+
+        <div class="cinematic-grid">
+          <article class="card-cinematic">
+            <div class="card-cinematic-num">01 / ТОЧНОСТЬ</div>
+            <h3>Слой от 0.05 мм</h3>
+            <p>Аккуратная постобработка, ровная геометрия и подбор оптимального заполнения под нагрузку детали.</p>
+          </article>
+
+          <article class="card-cinematic">
+            <div class="card-cinematic-num">02 / СРОКИ</div>
+            <h3>Печать за 1–3 дня</h3>
+            <p>Согласуем цвет пластика и размеры в Telegram в день заявки и отправим фото готового изделия перед выдачей.</p>
+          </article>
+
+          <article class="card-cinematic">
+            <div class="card-cinematic-num">03 / МОДЕЛИРОВАНИЕ</div>
+            <h3>Создадим 3D с нуля</h3>
+            <p>Нет готового файла? Спроектируем модель по вашему чертежу, фото или сломанной детали.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACK 2: CREAM TRANSACTIONAL CATALOG -->
+    <section id="catalog" class="section-cream">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow" style="color: var(--color-shade-50);">Витрина</span>
+            <h2 class="display-lg" style="margin-top: 8px;">Готовые 3D-изделия</h2>
+            <p class="section-subtitle">
+              Любую модель можно напечатать в нужном цвете и размере. Нажмите «Заказать» — заявка придёт мастеру в Telegram.
+            </p>
+          </div>
+          <div id="catalogCount" class="eyebrow" style="color: var(--color-shade-50);"></div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="filter-pills" id="categoryFilters" role="tablist" aria-label="Категории товаров">
+            <button type="button" class="filter-pill active" data-category="Все">Все</button>
+            <button type="button" class="filter-pill" data-category="Декор">Декор</button>
+            <button type="button" class="filter-pill" data-category="Гаджеты">Гаджеты</button>
+            <button type="button" class="filter-pill" data-category="Фигурки">Фигурки</button>
+            <button type="button" class="filter-pill" data-category="Детали">Детали</button>
+          </div>
+
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Поиск по названию или пластику..."
+            aria-label="Поиск товаров"
+          />
+        </div>
+
+        <div id="productGrid" class="product-grid">
+          <!-- Cards rendered by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- PISTACHIO BAND: CUSTOM 3D PRINT ORDER -->
+    <section id="custom-order" class="section-cream" style="padding-top: 0;">
+      <div class="container">
+        <div class="pistachio-band">
+          <div>
+            <span class="pill-tag-mint" style="background: var(--color-canvas-light);">Индивидуальный заказ</span>
+            <h2 class="display-md" style="margin-top: 16px;">Нужна печать вашей 3D-модели?</h2>
+            <p style="margin-top: 14px; color: var(--color-shade-70);">
+              Оставьте ссылку на файл (Яндекс Диск, Google Drive, Thingiverse, Printables) или просто опишите идею. Мы посчитаем стоимость и напишем вам в Telegram.
+            </p>
+            <ul class="pistachio-list">
+              <li>✓ Поддерживаем форматы .STL, .OBJ, .3MF, .STEP</li>
+              <li>✓ Поможем подобрать прочный пластик под задачу</li>
+              <li>✓ Бесплатная оценка стоимости до начала печати</li>
+            </ul>
+          </div>
+
+          <form id="customOrderForm" class="form-card form-grid">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="customName">Ваше имя *</label>
+                <input id="customName" name="customer_name" class="text-input" type="text" required placeholder="Алексей" />
+              </div>
+              <div class="field">
+                <label for="customContact">Telegram или телефон *</label>
+                <input id="customContact" name="customer_contact" class="text-input" type="text" required placeholder="@username или +7..." />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="customMaterial">Материал</label>
+                <select id="customMaterial" name="material" class="text-select">
+                  <option value="Не знаю, помогите выбрать">Не знаю, помогите выбрать</option>
+                  <option value="PLA (декор, фигурки)">PLA (декор, фигурки)</option>
+                  <option value="PETG (прочные детали)">PETG (прочные детали)</option>
+                  <option value="Фотополимер (высокая детализация)">Фотополимер (миниатюры)</option>
+                  <option value="ABS / ASA (термостойкий)">ABS / ASA (термостойкий)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="customColor">Желаемый цвет</label>
+                <input id="customColor" name="color" class="text-input" type="text" placeholder="Чёрный матовый, белый..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="customLink">Ссылка на 3D-модель или описание задачи *</label>
+              <textarea
+                id="customLink"
+                name="comment"
+                class="text-area"
+                required
+                placeholder="Вставьте ссылку на .STL / Printables или опишите, какую деталь нужно напечатать или смоделировать..."
+              ></textarea>
+            </div>
+
+            <div id="customOrderAlert" class="alert" role="status"></div>
+
+            <button type="submit" class="btn btn-primary-pill" id="customOrderSubmit">
+              Отправить заявку в Telegram
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATERIALS & PRICING SECTION -->
+    <section id="materials" class="section-light">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow" style="color: var(--color-shade-50);">Материалы</span>
+            <h2 class="display-lg" style="margin-top: 8px;">Чем мы печатаем</h2>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="card-pricing">
+            <span class="pill-tag-shade" style="align-self: flex-start;">Популярный</span>
+            <h3 class="heading-xl">PLA / Matte PLA</h3>
+            <div class="pricing-price">от 15 ₽<span style="font-size: 16px; color: var(--color-shade-50);"> / грамм</span></div>
+            <ul class="pricing-features">
+              <li>• Идеальная поверхность и богатая палитра цветов</li>
+              <li>• Безопасный биоразлагаемый пластик</li>
+              <li>• Подходит для декора, ваз, органайзеров и сувениров</li>
+            </ul>
+            <a href="#custom-order" class="btn btn-outline-light">Заказать из PLA</a>
+          </article>
+
+          <article class="card-pricing card-pricing-featured">
+            <span class="pill-tag-mint" style="align-self: flex-start; background: var(--color-canvas-light);">Универсальный</span>
+            <h3 class="heading-xl">PETG</h3>
+            <div class="pricing-price">от 18 ₽<span style="font-size: 16px; color: var(--color-shade-60);"> / грамм</span></div>
+            <ul class="pricing-features">
+              <li>• Ударопрочный, влагостойкий и долговечный</li>
+              <li>• Выдерживает температуру до 75–80 °C</li>
+              <li>• Отлично подходит для креплений, корпусов и автодеталей</li>
+            </ul>
+            <a href="#custom-order" class="btn btn-primary-pill">Заказать из PETG</a>
+          </article>
+
+          <article class="card-pricing">
+            <span class="pill-tag-shade" style="align-self: flex-start;">Ювелирная точность</span>
+            <h3 class="heading-xl">Фотополимер (SLA)</h3>
+            <div class="pricing-price">от 35 ₽<span style="font-size: 16px; color: var(--color-shade-50);"> / мл</span></div>
+            <ul class="pricing-features">
+              <li>• Толщина слоя до 0.05 мм — почти без видимых слоёв</li>
+              <li>• Гладкая поверхность, готовая под покраску</li>
+              <li>• Идеально для миниатюр, фигурок D&amp;D и мелких деталей</li>
+            </ul>
+            <a href="#custom-order" class="btn btn-outline-light">Заказать смолу</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DARK FOOTER -->
+  <footer class="footer-dark">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-mark" style="margin-bottom: 12px;">
+            <span data-shop-name>LAYER 3D</span>
+          </div>
+          <p style="font-size: 14px; color: var(--color-shade-40); max-width: 320px;">
+            Мастерская 3D-моделирования и печати на заказ. <span data-shop-city>Доставка по всей РФ</span>.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="#catalog">Каталог</a>
+          <a href="#custom-order">Печать на заказ</a>
+          <a href="#materials">Материалы</a>
+          <a href="./admin.html">Панель администратора</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="currentYear"></span> <span data-shop-name>LAYER 3D</span></span>
+        <span id="footerTelegram"></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ORDER MODAL -->
+  <div id="orderModal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="pill-tag-mint">Заказ в Telegram</span>
+          <h3 id="modalTitle" class="heading-xl" style="margin-top: 8px;">Оформление заказа</h3>
+        </div>
+        <button type="button" class="modal-close" id="closeOrderModal" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div id="modalProductSummary" class="modal-product-summary"></div>
+
+      <form id="productOrderForm" class="form-grid">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="orderName">Ваше имя *</label>
+            <input id="orderName" name="customer_name" class="text-input" type="text" required placeholder="Иван" />
+          </div>
+          <div class="field">
+            <label for="orderContact">Telegram или телефон *</label>
+            <input id="orderContact" name="customer_contact" class="text-input" type="text" required placeholder="@username или +7..." />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="orderQty">Количество (шт.)</label>
+            <input id="orderQty" name="quantity" class="text-input" type="number" min="1" max="100" value="1" />
+          </div>
+          <div class="field">
+            <label for="orderColor">Цвет / пожелание</label>
+            <input id="orderColor" name="color" class="text-input" type="text" placeholder="Как на фото / чёрный" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="orderComment">Комментарий (доставка, размер и т.д.)</label>
+          <textarea id="orderComment" name="comment" class="text-area" placeholder="Например: СДЭК в Москву, или хочу размер побольше"></textarea>
+        </div>
+
+        <div id="productOrderAlert" class="alert" role="status"></div>
+
+        <button type="submit" class="btn btn-primary-pill" id="productOrderSubmit">
+          Подтвердить заказ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
