@@ -536,6 +536,30 @@ textarea {
   border-color: var(--color-primary);
 }
 
+.catalog-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.sort-select {
+  background-color: var(--color-canvas-light);
+  color: var(--color-ink);
+  border: 1px solid var(--color-hairline-light);
+  border-radius: var(--radius-pill);
+  padding: 10px 16px;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.sort-select:focus {
+  border-color: var(--color-ink);
+}
+
 .search-input {
   background-color: var(--color-canvas-light);
   color: var(--color-ink);

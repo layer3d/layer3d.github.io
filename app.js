@@ -18,6 +18,7 @@
   let allProducts = [];
   let activeCategory = "Все";
   let searchQuery = "";
+  let sortMode = "default";
   let selectedProduct = null;
   let detailProduct = null;
   let detailGallery = [];
@@ -348,6 +349,14 @@
       return matchCat && matchQuery;
     });
 
+    if (sortMode === "price_asc") {
+      filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    } else if (sortMode === "price_desc") {
+      filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    } else if (sortMode === "in_stock") {
+      filtered.sort((a, b) => Number(b.in_stock !== false) - Number(a.in_stock !== false));
+    }
+
     if (countEl) {
       countEl.textContent = `Показано: ${filtered.length}`;
     }
@@ -635,6 +644,14 @@
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
         searchQuery = e.target.value;
+        renderProducts();
+      });
+    }
+
+    const sortSelect = document.getElementById("sortSelect");
+    if (sortSelect) {
+      sortSelect.addEventListener("change", (e) => {
+        sortMode = e.target.value;
         renderProducts();
       });
     }

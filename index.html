@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <!-- Dark Track Navigation -->
@@ -130,13 +130,22 @@
             <button type="button" class="filter-pill" data-category="Детали">Детали</button>
           </div>
 
-          <input
-            type="search"
-            id="searchInput"
-            class="search-input"
-            placeholder="Поиск по названию или пластику..."
-            aria-label="Поиск товаров"
-          />
+          <div class="catalog-controls">
+            <select id="sortSelect" class="sort-select" aria-label="Сортировка товаров">
+              <option value="default">Сначала новинки</option>
+              <option value="price_asc">Сначала дешевле</option>
+              <option value="price_desc">Сначала дороже</option>
+              <option value="in_stock">Сначала в наличии</option>
+            </select>
+
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Поиск по названию или пластику..."
+              aria-label="Поиск товаров"
+            />
+          </div>
         </div>
 
         <div id="productGrid" class="product-grid">
@@ -494,6 +503,6 @@
   </div>
 
   <script src="./config.js?v=4"></script>
-  <script src="./app.js?v=5"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>
