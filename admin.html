@@ -25,32 +25,18 @@
   </header>
 
   <main class="container admin-wrap">
-    <!-- Setup Missing Warning -->
-    <section id="setupMissingBox" class="admin-card auth-box" style="display: none;">
-      <span class="pill-tag-shade">Требуется настройка</span>
-      <h1 class="heading-xl" style="margin-top: 12px;">Подключите Supabase</h1>
-      <p style="margin-top: 10px; font-size: 14px; color: var(--color-shade-60);">
-        Чтобы добавлять товары, загружать фото с телефона и видеть таблицу заказов, заполните
-        <code>SUPABASE_URL</code> и <code>SUPABASE_ANON_KEY</code> в файле <code>config.js</code>.
-      </p>
-      <p style="margin-top: 10px; font-size: 14px; color: var(--color-shade-60);">
-        Подробная пошаговая инструкция лежит в файле <code>SETUP_GUIDE.md</code>.
-      </p>
-    </section>
-
-    <!-- Login Screen -->
-    <section id="authSection" class="admin-card auth-box" style="display: none;">
+    <!-- Login Screen (GitHub Fine-Grained Token) -->
+    <section id="authSection" class="admin-card auth-box">
       <span class="pill-tag-mint">Вход для администраторов</span>
-      <h1 class="heading-xl" style="margin-top: 12px; margin-bottom: 20px;">Войти в панель</h1>
+      <h1 class="heading-xl" style="margin-top: 12px; margin-bottom: 10px;">Войти в панель</h1>
+      <p style="font-size: 14px; color: var(--color-shade-60); margin-bottom: 20px;">
+        Введите ключ доступа GitHub (Fine-grained Token для репозитория <code id="repoNameLabel">3d-print-shop</code>). Ключ сохраняется только в вашем браузере и не виден посетителям сайта.
+      </p>
 
       <form id="loginForm" class="form-grid">
         <div class="field">
-          <label for="loginEmail">Email</label>
-          <input id="loginEmail" type="email" class="text-input" required placeholder="admin@example.com" />
-        </div>
-        <div class="field">
-          <label for="loginPassword">Пароль</label>
-          <input id="loginPassword" type="password" class="text-input" required placeholder="••••••••" />
+          <label for="tokenInput">Ключ доступа (GitHub Token)</label>
+          <input id="tokenInput" type="password" class="text-input" required placeholder="github_pat_..." autocomplete="off" />
         </div>
         <div id="loginAlert" class="alert"></div>
         <button type="submit" class="btn btn-primary-pill" id="loginSubmit">Войти</button>
@@ -61,18 +47,17 @@
     <section id="dashboardSection" style="display: none;">
       <div class="section-header" style="margin-bottom: 24px;">
         <div>
-          <h1 class="display-md">Управление магазином</h1>
-          <p class="section-subtitle" id="adminUserLabel"></p>
+          <h1 class="display-md">Управление каталогом</h1>
+          <p class="section-subtitle" id="adminUserLabel">Изменения сохраняются прямо в GitHub — витрина обновляется автоматически за ~1 минуту.</p>
         </div>
 
-        <div class="admin-tabs">
-          <button type="button" class="filter-pill active" data-tab="products">Товары</button>
-          <button type="button" class="filter-pill" data-tab="orders">Заказы</button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="exportCsvBtn" class="btn btn-aloe-pill btn-sm">Скачать таблицу (Excel / CSV)</button>
+          <button type="button" id="refreshProductsBtn" class="btn btn-outline-light btn-sm">Обновить</button>
         </div>
       </div>
 
-      <!-- TAB 1: PRODUCTS -->
-      <div id="tabProducts" class="admin-layout">
+      <div class="admin-layout">
         <!-- Add / Edit Form -->
         <div class="admin-card">
           <h2 class="heading-md" id="productFormTitle" style="margin-bottom: 16px;">Добавить товар</h2>
@@ -85,7 +70,7 @@
               <label for="prodImage">Фотография изделия (с телефона или ПК)</label>
               <label class="upload-zone" for="prodImage">
                 <div style="font-size: 14px; font-weight: 500;">Нажмите, чтобы выбрать фото</div>
-                <div style="font-size: 12px; color: var(--color-shade-50); margin-top: 4px;">JPG, PNG или WebP · до 5 МБ</div>
+                <div style="font-size: 12px; color: var(--color-shade-50); margin-top: 4px;">JPG, PNG или WebP · сожмётся автоматически</div>
                 <img id="imagePreview" class="upload-preview" alt="Предпросмотр фото" />
               </label>
               <input id="prodImage" type="file" accept="image/*" style="display: none;" />
@@ -146,7 +131,7 @@
         <div class="admin-card">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
             <h2 class="heading-md">Таблица товаров</h2>
-            <button type="button" id="refreshProductsBtn" class="btn btn-outline-light btn-sm">Обновить</button>
+            <span id="productsCountBadge" class="pill-tag-shade">0 шт.</span>
           </div>
           <div class="data-table-wrap">
             <table class="data-table">
@@ -166,34 +151,9 @@
           </div>
         </div>
       </div>
-
-      <!-- TAB 2: ORDERS -->
-      <div id="tabOrders" class="admin-card" style="display: none;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-          <h2 class="heading-md">История заказов</h2>
-          <button type="button" id="refreshOrdersBtn" class="btn btn-outline-light btn-sm">Обновить</button>
-        </div>
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Дата</th>
-                <th>Клиент</th>
-                <th>Заказ</th>
-                <th>Детали</th>
-                <th>Статус</th>
-              </tr>
-            </thead>
-            <tbody id="ordersTableBody">
-              <tr><td colspan="5" style="color: var(--color-shade-50);">Загрузка...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
   <script src="./admin.js"></script>
 </body>

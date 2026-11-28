@@ -10,14 +10,6 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Demo Mode Notice (auto-hidden when Supabase is connected in config.js) -->
-  <div id="demoBanner" class="demo-banner" style="display: none;">
-    <span>
-      <strong>Демо-режим:</strong> показаны примеры товаров. Подключите Supabase и Telegram-бота в <code>config.js</code> (инструкция в <code>SETUP_GUIDE.md</code>).
-    </span>
-    <button type="button" id="closeDemoBanner">Скрыть</button>
-  </div>
-
   <!-- Dark Track Navigation -->
   <header class="nav-bar-dark">
     <div class="container nav-inner">
@@ -114,7 +106,7 @@
         </div>
 
         <div id="productGrid" class="product-grid">
-          <!-- Cards rendered by app.js -->
+          <!-- Cards rendered by app.js from products.json -->
         </div>
       </div>
     </section>
@@ -315,7 +307,6 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
   <script src="./app.js"></script>
 </body>
